@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Accueil · ESTT Réservation{% endblock %}
+{% block content %}
+<h2>Tableau de bord</h2>
+<p class="muted">Vue d'ensemble des salles et des demandes de réservation.</p>
+<div class="grid">
+    <div class="card"><div class="muted">Salles disponibles dans le catalogue</div><div class="number">{{ salles|length }}</div></div>
+    <div class="card"><div class="muted">Demandes en attente</div><div class="number">{{ en_attente }}</div></div>
+    <div class="card"><div class="muted">Réservations confirmées</div><div class="number">{{ confirmees }}</div></div>
+</div>
+<div class="card">
+    <h3>Réservations récentes</h3>
+    {% if reservations %}
+    <table>
+        <tr><th>Salle</th><th>Date</th><th>Horaire</th><th>Demandeur</th><th>Statut</th></tr>
+        {% for r in reservations[-5:]|reverse %}
+        <tr>
+            <td>{{ r.salle.nom }}</td><td>{{ r.jour.strftime("%d/%m/%Y") }}</td>
+            <td>{{ r.heure_debut.strftime("%H:%M") }} – {{ r.heure_fin.strftime("%H:%M") }}</td>
+            <td>{{ r.utilisateur.nom }}</td><td class="status">{{ r.statut }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="muted">Aucune réservation pour le moment.</p>{% endif %}
+</div>
+<a class="btn" href="{{ url_for('reserver') }}">Créer une réservation</a>
+{% endblock %}

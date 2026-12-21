@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Réservations · ESTT Réservation{% endblock %}
+{% block content %}
+<h2>Gestion des réservations</h2>
+<div class="card">
+{% if reservations %}
+<table>
+<tr><th>ID</th><th>Salle</th><th>Date</th><th>Horaire</th><th>Demandeur</th><th>Motif</th><th>Statut</th><th>Actions</th></tr>
+{% for r in reservations %}
+<tr>
+<td>{{ r.id }}</td><td>{{ r.salle.nom }}</td><td>{{ r.jour.strftime("%d/%m/%Y") }}</td>
+<td>{{ r.heure_debut.strftime("%H:%M") }}–{{ r.heure_fin.strftime("%H:%M") }}</td>
+<td>{{ r.utilisateur.nom }}</td><td>{{ r.motif }}</td><td class="status">{{ r.statut }}</td>
+<td>
+{% if r.statut == "En attente" %}
+<form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='confirmer') }}"><button class="btn success">Confirmer</button></form>
+<form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='refuser') }}"><button class="btn danger">Refuser</button></form>
+{% elif r.statut == "Confirmée" %}
+<form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='annuler') }}"><button class="btn danger">Annuler</button></form>
+{% else %}<span class="muted">—</span>{% endif %}
+</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}<p class="muted">Aucune réservation enregistrée.</p>{% endif %}
+</div>
+{% endblock %}

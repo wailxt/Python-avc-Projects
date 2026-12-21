@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle réservation · ESTT{% endblock %}
+{% block content %}
+<h2>Nouvelle demande de réservation</h2>
+<div class="card">
+<form method="post">
+<label for="utilisateur_id">Demandeur</label>
+<select id="utilisateur_id" name="utilisateur_id" required>
+{% for u in utilisateurs %}<option value="{{ u.id }}">{{ u.nom }} — {{ u.role }}</option>{% endfor %}
+</select>
+<label for="salle_numero">Salle</label>
+<select id="salle_numero" name="salle_numero" required>
+{% for s in salles %}<option value="{{ s.numero }}">{{ s.nom }} — {{ s.capacite }} places</option>{% endfor %}
+</select>
+<label for="jour">Date</label>
+<input id="jour" name="jour" type="date" required>
+<div class="grid">
+<div><label for="heure_debut">Heure de début</label><input id="heure_debut" name="heure_debut" type="time" required></div>
+<div><label for="heure_fin">Heure de fin</label><input id="heure_fin" name="heure_fin" type="time" required></div>
+</div>
+<label for="motif">Motif</label>
+<input id="motif" name="motif" type="text" maxlength="120" placeholder="Ex. Atelier du club, séance supplémentaire..." required>
+<br><br><button class="btn" type="submit">Envoyer la demande</button>
+<a class="btn secondary" href="{{ url_for('liste_reservations') }}">Retour</a>
+</form>
+</div>
+{% endblock %}
