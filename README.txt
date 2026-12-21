@@ -9,13 +9,11 @@ LANCEMENT
 6. Ouvrir http://127.0.0.1:5000
 
 ORGANISATION
-- models/ contient une classe par fichier : Utilisateur, Salle et Reservation.
-- gestion/ contient GestionReservation et ses listes en memoire.
-- routes/ contient les pages generales et les actions de reservation.
-- application.py cree Flask et initialise les donnees de demonstration.
-- app.py lance l'application.
-- templates/ contient les pages HTML.
+- app.py : application Flask, routes et donnees de demonstration.
+- models/ : une classe par fichier (role, equipement, creneau, utilisateur, salle, notification, reservation).
+- gestion.py : classe GestionReservation (logique metier en memoire).
+- templates/ : pages HTML.
+- UML.md : diagramme de classes.
 
 Les donnees sont conservees en memoire et reinitialisees au redemarrage.
-Cette version est une demonstration pedagogique sans base de donnees ni
-authentification reelle.
+Version de demonstration (sans base de donnees ni authentification reelle).

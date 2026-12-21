@@ -1,19 +1,26 @@
-from dataclasses import dataclass
-
-
-@dataclass
 class Reservation:
-    id: int
-    utilisateur: object
-    salle: object
-    jour: object
-    heure_debut: object
-    heure_fin: object
-    motif: str
-    statut: str = "En attente"
+    def __init__(self, id_reservation, utilisateur, salle, creneau, motif):
+        self.id = id_reservation
+        self.utilisateur = utilisateur
+        self.salle = salle
+        self.creneau = creneau
+        self.motif = motif
+        self.statut = "En attente"
 
-    def chevauche(self, autre_debut, autre_fin):
-        return self.heure_debut < autre_fin and autre_debut < self.heure_fin
+    @property
+    def jour(self):
+        return self.creneau.jour
+
+    @property
+    def heure_debut(self):
+        return self.creneau.heure_debut
+
+    @property
+    def heure_fin(self):
+        return self.creneau.heure_fin
+
+    def chevauche(self, autre_creneau):
+        return self.creneau.chevauche(autre_creneau)
 
     def confirmer(self):
         if self.statut != "En attente":

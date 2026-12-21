@@ -1,13 +1,10 @@
-from dataclasses import dataclass, field
-
-
-@dataclass
 class Salle:
-    numero: str
-    nom: str
-    capacite: int
-    type_salle: str
-    equipements: list = field(default_factory=list)
+    def __init__(self, numero, nom, capacite, type_salle, equipements=None):
+        self.numero = numero
+        self.nom = nom
+        self.capacite = capacite
+        self.type_salle = type_salle
+        self.equipements = equipements or []
 
     def __str__(self):
         return self.nom

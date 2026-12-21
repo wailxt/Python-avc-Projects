@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Notifications · ESTT Réservation{% endblock %}
+{% block content %}
+<h2>Notifications</h2>
+<div class="card">
+{% if notifications %}
+<table>
+<tr><th>Date</th><th>Destinataire</th><th>Message</th><th>État</th></tr>
+{% for n in notifications|reverse %}
+<tr>
+<td>{{ n.date.strftime("%d/%m/%Y %H:%M") }}</td>
+<td>{{ n.destinataire.nom }}</td>
+<td>{{ n.message }}</td>
+<td>{{ "Lue" if n.lue else "Non lue" }}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}<p class="muted">Aucune notification.</p>{% endif %}
+</div>
+{% endblock %}
