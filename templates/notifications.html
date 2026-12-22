@@ -1,20 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Notifications · ESTT Réservation{% endblock %}
 {% block content %}
-<h2>Notifications</h2>
-<div class="card">
-{% if notifications %}
-<table>
-<tr><th>Date</th><th>Destinataire</th><th>Message</th><th>État</th></tr>
-{% for n in notifications|reverse %}
-<tr>
-<td>{{ n.date.strftime("%d/%m/%Y %H:%M") }}</td>
-<td>{{ n.destinataire.nom }}</td>
-<td>{{ n.message }}</td>
-<td>{{ "Lue" if n.lue else "Non lue" }}</td>
-</tr>
-{% endfor %}
-</table>
-{% else %}<p class="muted">Aucune notification.</p>{% endif %}
+<div class="page-heading">
+    <div>
+        <div class="breadcrumb">Activité</div>
+        <h2>Notifications</h2>
+        <p>Consultez les confirmations, refus et demandes enregistrées.</p>
+    </div>
+    {% if notifications %}
+    <form method="post" action="{{ url_for('effacer_notifications') }}" data-confirm="Effacer toutes les notifications ?">
+        <button class="btn danger" type="submit">Effacer tout</button>
+    </form>
+    {% endif %}
 </div>
+
+<section class="card">
+{% if notifications %}
+<div class="table-wrap">
+    <table class="notifications-table">
+        <thead><tr><th>Date</th><th>Destinataire</th><th>Message</th><th>État</th></tr></thead>
+        <tbody>
+        {% for n in notifications|reverse %}
+        <tr>
+            <td>{{ n.date.strftime("%d/%m/%Y %H:%M") }}</td>
+            <td><strong>{{ n.destinataire.nom }}</strong></td>
+            <td>{{ n.message }}</td>
+            <td><span class="read-badge {{ '' if n.lue else 'unread' }}">{{ "Lue" if n.lue else "Non lue" }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+    </div>
+    <strong>Aucune notification</strong>
+    <p>Les actions de réservation créeront des notifications ici.</p>
+</div>
+{% endif %}
+</section>
 {% endblock %}

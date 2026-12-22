@@ -47,25 +47,52 @@ def liste_notifications():
     return render_template("notifications.html", notifications=gestion.notifications)
 
 
+@app.route("/notifications/clear", methods=["POST"])
+def effacer_notifications():
+    nombre_notifications = len(gestion.notifications)
+    gestion.notifications.clear()
+    flash(f"{nombre_notifications} notification(s) effacée(s).", "success")
+    return redirect(url_for("liste_notifications"))
+
+
 @app.route("/reserver", methods=["GET", "POST"])
 def reserver():
+    demandeur_nom = ""
     if request.method == "POST":
         try:
-            utilisateur = gestion.trouver_utilisateur(int(request.form["utilisateur_id"]))
+            demandeur_nom = request.form["demandeur_nom"].strip()
+            if not demandeur_nom:
+                raise ValueError("Veuillez saisir le nom du demandeur.")
+
+            utilisateur = next(
+                (u for u in gestion.utilisateurs if u.nom.casefold() == demandeur_nom.casefold()),
+                None,
+            )
+            nouvel_utilisateur = utilisateur is None
+            if nouvel_utilisateur:
+                prochain_id = max((u.id for u in gestion.utilisateurs), default=0) + 1
+                utilisateur = Utilisateur(prochain_id, demandeur_nom, "", Role.ETUDIANT)
+
             salle = gestion.trouver_salle(request.form["salle_numero"])
-            if utilisateur is None or salle is None:
-                raise ValueError("Utilisateur ou salle introuvable.")
+            if salle is None:
+                raise ValueError("Salle introuvable.")
             creneau = Creneau(
                 date.fromisoformat(request.form["jour"]),
                 time.fromisoformat(request.form["heure_debut"]),
                 time.fromisoformat(request.form["heure_fin"]),
             )
             gestion.ajouter_reservation(utilisateur, salle, creneau, request.form["motif"])
+            if nouvel_utilisateur:
+                gestion.ajouter_utilisateur(utilisateur)
             flash("Demande de réservation enregistrée.", "success")
             return redirect(url_for("liste_reservations"))
         except (ValueError, KeyError) as erreur:
             flash(str(erreur), "error")
-    return render_template("reserver.html", utilisateurs=gestion.utilisateurs, salles=gestion.salles)
+    return render_template(
+        "reserver.html",
+        demandeur_nom=demandeur_nom,
+        salles=gestion.salles,
+    )
 
 
 @app.route("/reservation/<int:reservation_id>/<action>", methods=["POST"])

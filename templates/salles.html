@@ -1,16 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Salles · ESTT Réservation{% endblock %}
 {% block content %}
-<h2>Liste des salles</h2>
-<div class="card">
-<table>
-<tr><th>Numéro</th><th>Nom</th><th>Type</th><th>Capacité</th><th>Équipements</th></tr>
-{% for salle in salles %}
-<tr>
-<td>{{ salle.numero }}</td><td>{{ salle.nom }}</td><td>{{ salle.type_salle }}</td>
-<td>{{ salle.capacite }} personnes</td><td>{{ salle.equipements | map(attribute='nom') | join(", ") }}</td>
-</tr>
-{% endfor %}
-</table>
+<div class="page-heading">
+    <div>
+        <div class="breadcrumb">Catalogue</div>
+        <h2>Salles disponibles</h2>
+        <p>Consultez les capacités, types et équipements du campus.</p>
+    </div>
+    <a class="btn" href="{{ url_for('reserver') }}">Réserver une salle</a>
 </div>
+
+<section class="room-list">
+{% for salle in salles %}
+    <article class="card room-card">
+        <div class="room-card-top">
+            <div class="room-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 11h6M9 15h6M9 19h6"/></svg>
+            </div>
+            <span class="room-number">{{ salle.numero }}</span>
+        </div>
+        <h3>{{ salle.nom }}</h3>
+        <span class="muted">{{ salle.type_salle }}</span>
+        <div class="room-meta">
+            <span class="meta-chip">{{ salle.capacite }} places</span>
+            {% for equipement in salle.equipements %}
+            <span class="meta-chip">{{ equipement.nom }}</span>
+            {% endfor %}
+        </div>
+    </article>
+{% else %}
+    <div class="card empty-state">
+        <strong>Aucune salle disponible</strong>
+    </div>
+{% endfor %}
+</section>
 {% endblock %}

@@ -17,3 +17,9 @@ ORGANISATION
 
 Les donnees sont conservees en memoire et reinitialisees au redemarrage.
 Version de demonstration (sans base de donnees ni authentification reelle).
+
+FONCTIONNALITES DE DEMONSTRATION
+- Le demandeur peut etre saisi directement lors d'une reservation.
+- Un nouveau nom est ajoute en memoire comme demandeur etudiant de demonstration.
+- Les notifications peuvent etre effacees depuis la page Notifications.
+- Le compte affiche dans l'interface est le compte Demo; il ne s'agit pas d'une authentification.

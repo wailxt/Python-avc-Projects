@@ -1,27 +1,56 @@
 {% extends "base.html" %}
 {% block title %}Nouvelle réservation · ESTT{% endblock %}
 {% block content %}
-<h2>Nouvelle demande de réservation</h2>
-<div class="card">
-<form method="post">
-<label for="utilisateur_id">Demandeur</label>
-<select id="utilisateur_id" name="utilisateur_id" required>
-{% for u in utilisateurs %}<option value="{{ u.id }}">{{ u.nom }} — {{ u.role_label }}</option>{% endfor %}
-</select>
-<label for="salle_numero">Salle</label>
-<select id="salle_numero" name="salle_numero" required>
-{% for s in salles %}<option value="{{ s.numero }}">{{ s.nom }} — {{ s.capacite }} places</option>{% endfor %}
-</select>
-<label for="jour">Date</label>
-<input id="jour" name="jour" type="date" required>
-<div class="grid">
-<div><label for="heure_debut">Heure de début</label><input id="heure_debut" name="heure_debut" type="time" required></div>
-<div><label for="heure_fin">Heure de fin</label><input id="heure_fin" name="heure_fin" type="time" required></div>
+<div class="page-heading">
+    <div>
+        <div class="breadcrumb">Nouvelle demande</div>
+        <h2>Réserver une salle</h2>
+        <p>Indiquez le nom du demandeur, puis choisissez la salle et le créneau souhaité.</p>
+    </div>
 </div>
-<label for="motif">Motif</label>
-<input id="motif" name="motif" type="text" maxlength="120" placeholder="Ex. Atelier du club, séance supplémentaire..." required>
-<br><br><button class="btn" type="submit">Envoyer la demande</button>
-<a class="btn secondary" href="{{ url_for('liste_reservations') }}">Retour</a>
-</form>
+
+<div class="card form-card">
+    <div class="card-header">
+        <h3>Informations de réservation</h3>
+        <span class="muted">Tous les champs sont requis</span>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="demandeur_nom">Demandeur</label>
+                    <input id="demandeur_nom" name="demandeur_nom" type="text" maxlength="80"
+                           value="{{ demandeur_nom }}" placeholder="Saisissez le nom du demandeur" required>
+                    <span class="muted">Un nouveau nom sera ajouté comme demandeur de démonstration (étudiant).</span>
+                </div>
+                <div class="form-field">
+                    <label for="salle_numero">Salle</label>
+                    <select id="salle_numero" name="salle_numero" required>
+                        {% for s in salles %}<option value="{{ s.numero }}">{{ s.nom }} — {{ s.capacite }} places</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-field full">
+                    <label for="jour">Date</label>
+                    <input id="jour" name="jour" type="date" required>
+                </div>
+                <div class="form-field">
+                    <label for="heure_debut">Heure de début</label>
+                    <input id="heure_debut" name="heure_debut" type="time" required>
+                </div>
+                <div class="form-field">
+                    <label for="heure_fin">Heure de fin</label>
+                    <input id="heure_fin" name="heure_fin" type="time" required>
+                </div>
+                <div class="form-field full">
+                    <label for="motif">Motif</label>
+                    <input id="motif" name="motif" type="text" maxlength="120" placeholder="Ex. Atelier du club, séance supplémentaire..." required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn secondary" href="{{ url_for('liste_reservations') }}">Retour</a>
+                <button class="btn" type="submit">Envoyer la demande</button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}

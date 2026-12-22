@@ -1,27 +1,57 @@
 {% extends "base.html" %}
 {% block title %}Réservations · ESTT Réservation{% endblock %}
 {% block content %}
-<h2>Gestion des réservations</h2>
-<div class="card">
-{% if reservations %}
-<table>
-<tr><th>ID</th><th>Salle</th><th>Date</th><th>Horaire</th><th>Demandeur</th><th>Motif</th><th>Statut</th><th>Actions</th></tr>
-{% for r in reservations %}
-<tr>
-<td>{{ r.id }}</td><td>{{ r.salle.nom }}</td><td>{{ r.jour.strftime("%d/%m/%Y") }}</td>
-<td>{{ r.heure_debut.strftime("%H:%M") }}–{{ r.heure_fin.strftime("%H:%M") }}</td>
-<td>{{ r.utilisateur.nom }}</td><td>{{ r.motif }}</td><td class="status">{{ r.statut }}</td>
-<td>
-{% if r.statut == "En attente" %}
-<form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='confirmer') }}"><button class="btn success">Confirmer</button></form>
-<form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='refuser') }}"><button class="btn danger">Refuser</button></form>
-{% elif r.statut == "Confirmée" %}
-<form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='annuler') }}"><button class="btn danger">Annuler</button></form>
-{% else %}<span class="muted">—</span>{% endif %}
-</td>
-</tr>
-{% endfor %}
-</table>
-{% else %}<p class="muted">Aucune réservation enregistrée.</p>{% endif %}
+<div class="page-heading">
+    <div>
+        <div class="breadcrumb">Demandes</div>
+        <h2>Gestion des réservations</h2>
+        <p>Consultez les demandes et gérez leur statut.</p>
+    </div>
+    <a class="btn" href="{{ url_for('reserver') }}">Créer une demande</a>
 </div>
+
+<section class="card">
+{% if reservations %}
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>ID</th><th>Salle</th><th>Date</th><th>Horaire</th><th>Demandeur</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for r in reservations %}
+        <tr>
+            <td><strong>#{{ r.id }}</strong></td>
+            <td>{{ r.salle.nom }}</td>
+            <td>{{ r.jour.strftime("%d/%m/%Y") }}</td>
+            <td>{{ r.heure_debut.strftime("%H:%M") }}–{{ r.heure_fin.strftime("%H:%M") }}</td>
+            <td>{{ r.utilisateur.nom }}</td>
+            <td>{{ r.motif }}</td>
+            <td>
+                <span class="status {% if r.statut == 'Confirmée' %}confirmee{% elif r.statut == 'En attente' %}en-attente{% elif r.statut == 'Refusée' %}refusee{% elif r.statut == 'Annulée' %}annulee{% endif %}">
+                    {{ r.statut }}
+                </span>
+            </td>
+            <td>
+                <div class="actions">
+                {% if r.statut == "En attente" %}
+                <form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='confirmer') }}"><button class="btn success small">Confirmer</button></form>
+                <form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='refuser') }}"><button class="btn danger small">Refuser</button></form>
+                {% elif r.statut == "Confirmée" %}
+                <form class="inline" method="post" action="{{ url_for('gerer_reservation', reservation_id=r.id, action='annuler') }}"><button class="btn danger small">Annuler</button></form>
+                {% else %}<span class="muted">—</span>{% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+    </div>
+    <strong>Aucune réservation enregistrée</strong>
+    <p>Les nouvelles demandes apparaîtront dans cette liste.</p>
+</div>
+{% endif %}
+</section>
 {% endblock %}
