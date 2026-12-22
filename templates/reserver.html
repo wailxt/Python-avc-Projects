@@ -6,7 +6,7 @@
 <form method="post">
 <label for="utilisateur_id">Demandeur</label>
 <select id="utilisateur_id" name="utilisateur_id" required>
-{% for u in utilisateurs %}<option value="{{ u.id }}">{{ u.nom }} — {{ u.role }}</option>{% endfor %}
+{% for u in utilisateurs %}<option value="{{ u.id }}">{{ u.nom }} — {{ u.role_label }}</option>{% endfor %}
 </select>
 <label for="salle_numero">Salle</label>
 <select id="salle_numero" name="salle_numero" required>

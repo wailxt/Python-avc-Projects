@@ -8,7 +8,7 @@
 {% for salle in salles %}
 <tr>
 <td>{{ salle.numero }}</td><td>{{ salle.nom }}</td><td>{{ salle.type_salle }}</td>
-<td>{{ salle.capacite }} personnes</td><td>{{ salle.equipements|join(", ") }}</td>
+<td>{{ salle.capacite }} personnes</td><td>{{ salle.equipements | map(attribute='nom') | join(", ") }}</td>
 </tr>
 {% endfor %}
 </table>

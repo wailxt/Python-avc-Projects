@@ -1,4 +1,85 @@
-from application import app
+from datetime import date, time
+
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from gestion import GestionReservation
+from models.creneau import Creneau
+from models.equipement import Equipement
+from models.role import Role
+from models.salle import Salle
+from models.utilisateur import Utilisateur
+
+app = Flask(__name__)
+app.secret_key = "estt-demo-secret-key"
+gestion = GestionReservation()
+
+gestion.ajouter_utilisateur(Utilisateur(1, "Professeur A", "prof.a@estt.ma", Role.PROFESSEUR))
+gestion.ajouter_utilisateur(Utilisateur(2, "Étudiant B", "etudiant.b@estt.ma", Role.ETUDIANT))
+gestion.ajouter_utilisateur(Utilisateur(3, "Club ThinkCraft", "thinkcraft@estt.ma", Role.CLUB))
+
+gestion.ajouter_salle(Salle("B12", "Salle B12", 30, "Salle de cours", [Equipement("Projecteur"), Equipement("Tableau")]))
+gestion.ajouter_salle(Salle("A03", "Salle A03", 50, "Salle de cours", [Equipement("Projecteur"), Equipement("Tableau")]))
+gestion.ajouter_salle(Salle("LAB1", "Laboratoire 1", 24, "Laboratoire", [Equipement("Ordinateurs"), Equipement("Projecteur")]))
+gestion.ajouter_salle(Salle("C05", "Salle C05", 20, "Salle de cours", [Equipement("Tableau")]))
+
+
+@app.route("/")
+def accueil():
+    reservations = gestion.reservations_triees()
+    en_attente = sum(1 for r in reservations if r.statut == "En attente")
+    confirmees = sum(1 for r in reservations if r.statut == "Confirmée")
+    return render_template("index.html", salles=gestion.salles, reservations=reservations,
+                           en_attente=en_attente, confirmees=confirmees)
+
+
+@app.route("/salles")
+def liste_salles():
+    return render_template("salles.html", salles=gestion.salles)
+
+
+@app.route("/reservations")
+def liste_reservations():
+    return render_template("reservations.html", reservations=gestion.reservations_triees())
+
+
+@app.route("/notifications")
+def liste_notifications():
+    return render_template("notifications.html", notifications=gestion.notifications)
+
+
+@app.route("/reserver", methods=["GET", "POST"])
+def reserver():
+    if request.method == "POST":
+        try:
+            utilisateur = gestion.trouver_utilisateur(int(request.form["utilisateur_id"]))
+            salle = gestion.trouver_salle(request.form["salle_numero"])
+            if utilisateur is None or salle is None:
+                raise ValueError("Utilisateur ou salle introuvable.")
+            creneau = Creneau(
+                date.fromisoformat(request.form["jour"]),
+                time.fromisoformat(request.form["heure_debut"]),
+                time.fromisoformat(request.form["heure_fin"]),
+            )
+            gestion.ajouter_reservation(utilisateur, salle, creneau, request.form["motif"])
+            flash("Demande de réservation enregistrée.", "success")
+            return redirect(url_for("liste_reservations"))
+        except (ValueError, KeyError) as erreur:
+            flash(str(erreur), "error")
+    return render_template("reserver.html", utilisateurs=gestion.utilisateurs, salles=gestion.salles)
+
+
+@app.route("/reservation/<int:reservation_id>/<action>", methods=["POST"])
+def gerer_reservation(reservation_id, action):
+    reservation = gestion.trouver_reservation(reservation_id)
+    if reservation is None:
+        flash("Réservation introuvable.", "error")
+        return redirect(url_for("liste_reservations"))
+    try:
+        libelle = gestion.changer_statut(reservation, action)
+        flash(f"Réservation {libelle}.", "success")
+    except ValueError as erreur:
+        flash(str(erreur), "error")
+    return redirect(url_for("liste_reservations"))
 
 
 if __name__ == "__main__":
